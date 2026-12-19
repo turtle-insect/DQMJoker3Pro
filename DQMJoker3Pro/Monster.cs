@@ -22,7 +22,7 @@ namespace DQMJoker3Pro
 			}
 			for (uint i = 0; i < 3; i++)
 			{
-				Skills.Add(new Skill(address + 82 + i * 4));
+				Skills.Add(new Skill(address + 82 + i * 6));
 			}
 		}
 
