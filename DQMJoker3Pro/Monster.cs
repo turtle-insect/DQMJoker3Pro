@@ -16,13 +16,13 @@ namespace DQMJoker3Pro
 			mAddress = address;
 
 			Type = new Number(address + 24, 2);
-			for (uint i = 0; i < 7; i++)
+			for (uint i = 0; i < 9; i++)
 			{
 				Propertys.Add(new Number(address + 64 + i * 2, 2));
 			}
-			for (uint i = 0; i < 3; i++)
+			for (uint i = 0; i < 6; i++)
 			{
-				Skills.Add(new Skill(address + 82 + i * 6));
+				Skills.Add(new Skill(address + 82 + i * 4));
 			}
 		}
 
