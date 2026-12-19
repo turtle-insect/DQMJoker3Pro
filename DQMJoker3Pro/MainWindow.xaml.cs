@@ -1,6 +1,4 @@
-﻿using Microsoft.Win32;
-using System.Windows;
-using System.Windows.Controls;
+﻿using System.Windows;
 
 namespace DQMJoker3Pro
 {
