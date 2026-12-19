@@ -23,8 +23,10 @@ namespace DQMJoker3Pro
 		public General General { get; init; } = new General();
 		public ObservableCollection<Monster> Monsters { get; private set; } = new ObservableCollection<Monster>();
 
-		private Info mInfo = Info.Instance();
+		public int SelectMonsterIndex { get; set; } = -1;
 		private uint maxMonsterIndex = 0;
+		
+		private Info mInfo = Info.Instance();
 
 		public ViewModel()
 		{
@@ -49,6 +51,7 @@ namespace DQMJoker3Pro
 			General.Refresh();
 
 			Monsters.Clear();
+			SelectMonsterIndex = -1;
 			maxMonsterIndex = 0;
 			for (uint index = 0; index < 500; index++)
 			{
@@ -142,16 +145,12 @@ namespace DQMJoker3Pro
 
 		private void CopyMonster(Object? parameter)
 		{
-			if (parameter == null) return;
-
-			int index = -1;
-			int.TryParse(parameter.ToString(), out index);
-			if (index == -1) return;
-			if (index >= Monsters.Count) return;
+			if (SelectMonsterIndex < 0) return;
+			if (SelectMonsterIndex >= Monsters.Count) return;
 			if (Monsters.Count >= 500) return;
 
 			uint address = 0x3E8 + (uint)Monsters.Count * 240;
-			SaveData.Instance().Copy(0x3E8 + (uint)index * 240, address, 240);
+			SaveData.Instance().Copy(0x3E8 + (uint)SelectMonsterIndex * 240, address, 240);
 			Monster monster = new Monster(address);
 			monster.Index = ++maxMonsterIndex;
 			Monsters.Add(monster);
