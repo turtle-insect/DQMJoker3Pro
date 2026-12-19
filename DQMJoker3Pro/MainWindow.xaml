@@ -17,18 +17,16 @@
 	<DockPanel>
 		<Menu DockPanel.Dock="Top">
 			<MenuItem Header="File">
-				<MenuItem Header="Open..." Click="MenuItemFileOpen_Click"/>
-				<MenuItem Header="Force Open..." Click="MenuItemFileForceOpen_Click"/>
-				<MenuItem Header="Save" Click="MenuItemFileSave_Click"/>
+				<MenuItem Header="Open..." Command="{Binding OpenFileCommand}"/>
+				<MenuItem Header="Force Open..." Command="{Binding ForceOpenFileCommand}"/>
+				<MenuItem Header="Save" Command="{Binding SaveFileCommand}"/>
 				<Separator/>
-				<MenuItem Header="Import" Click="MenuItemFileImport_Click"/>
-				<MenuItem Header="Export" Click="MenuItemFileExport_Click"/>
-				<Separator/>
-				<MenuItem Header="Exit" Click="MenuItemFileExit_Click"/>
+				<MenuItem Header="Import" Command="{Binding ImportFileCommand}"/>
+				<MenuItem Header="Export" Command="{Binding ExportFileCommand}"/>
 			</MenuItem>
 		</Menu>
 		<TabControl>
-			<TabItem Header="Basic">
+			<TabItem Header="General">
 				<Grid>
 					<Grid.RowDefinitions>
 						<RowDefinition/>
@@ -46,13 +44,13 @@
 						<ColumnDefinition/>
 					</Grid.ColumnDefinitions>
 					<Label Content="Name"/>
-					<TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+					<TextBox Grid.Column="1" Text="{Binding General.Name, UpdateSourceTrigger=PropertyChanged}"/>
 					<Label Grid.Row="1" Content="Money"/>
-					<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Money, UpdateSourceTrigger=PropertyChanged}"/>
+					<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding General.Money, UpdateSourceTrigger=PropertyChanged}"/>
 					<Label Grid.Row="2" Content="Bank"/>
-					<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Bank, UpdateSourceTrigger=PropertyChanged}"/>
+					<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding General.Bank, UpdateSourceTrigger=PropertyChanged}"/>
 					<Label Grid.Row="4" Content="Version"/>
-					<TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Version, UpdateSourceTrigger=PropertyChanged}"/>
+					<TextBox Grid.Row="4" Grid.Column="1" Text="{Binding General.Version, UpdateSourceTrigger=PropertyChanged}"/>
 				</Grid>
 			</TabItem>
 			<TabItem Header="Monster">
@@ -88,7 +86,9 @@
 						</Grid.RowDefinitions>
 						<Label  Content="Type"/>
 						<StackPanel Grid.Column="1" Orientation="Horizontal">
-							<Button Content=" ... " DataContext="{Binding ElementName=ListBoxMonster, Path=SelectedItem.Type}" Click="ButtonChoiceMonsterType_Click"/>
+							<Button Content=" ... "
+									Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:MainWindow}, Path=DataContext.ChoiceMonsterTypeCommand}"
+									CommandParameter="{Binding ElementName=ListBoxMonster, Path=SelectedItem.Type}"/>
 							<Label Grid.Column="1" Content="{Binding ElementName=ListBoxMonster, Path=SelectedItem.Type.Value, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource MonsterTypeConverter}}"/>
 						</StackPanel>
 						<Label Grid.Row="1" Content="Name"/>
@@ -125,7 +125,9 @@
 								<ListBox.ItemTemplate>
 									<DataTemplate>
 										<StackPanel Orientation="Horizontal">
-											<Button Width="50" Content="..." DataContext="{Binding}" Click="ButtonChoiceMonsterProperty_Click"/>
+											<Button Content=" ... "
+													Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:MainWindow}, Path=DataContext.ChoiceMonsterPropertyCommand}"
+													CommandParameter="{Binding}"/>
 											<Label Content="{Binding Path=Value, Converter={StaticResource PropertyIDConverter}}"/>
 										</StackPanel>
 									</DataTemplate>
@@ -143,7 +145,9 @@
 											<Label Content="Point"/>
 											<TextBox Text="{Binding Path=Point, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
 											<TextBox Text="{Binding Path=ID, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
-											<Button Width="50" Content="..." DataContext="{Binding}" Click="ButtonChoiceMonsterSkill_Click"/>
+											<Button Content=" ... "
+													Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=local:MainWindow}, Path=DataContext.ChoiceMonsterSkillCommand}"
+													CommandParameter="{Binding}"/>
 											<Label Content="{Binding Path=ID, Converter={StaticResource SkillIDConverter}}"/>
 										</StackPanel>
 									</DataTemplate>

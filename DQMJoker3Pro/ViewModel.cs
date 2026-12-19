@@ -1,14 +1,50 @@
-﻿using System.Collections.ObjectModel;
+﻿using Microsoft.Win32;
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
 
 namespace DQMJoker3Pro
 {
 	internal class ViewModel
 	{
-		private Info mInfo = Info.Instance();
+		// Menu
+		public ICommand OpenFileCommand { get; init; }
+		public ICommand ForceOpenFileCommand { get; init; }
+		public ICommand SaveFileCommand { get; init; }
+		public ICommand ImportFileCommand { get; init; }
+		public ICommand ExportFileCommand { get; init; }
+		// Choice
+		public ICommand ChoiceMonsterTypeCommand { get; init; }
+		public ICommand ChoiceMonsterPropertyCommand { get; init; }
+		public ICommand ChoiceMonsterSkillCommand { get; init; }
+
+		public General General { get; init; } = new General();
 		public ObservableCollection<Monster> Monsters { get; private set; } = new ObservableCollection<Monster>();
+
+		private Info mInfo = Info.Instance();
 
 		public ViewModel()
 		{
+			OpenFileCommand = new RelayCommand(OpenFile, _ => true);
+			ForceOpenFileCommand = new RelayCommand(ForceOpenFile, _ => true);
+			SaveFileCommand = new RelayCommand(SaveFile, _ => true);
+			ImportFileCommand = new RelayCommand(ImportFile, _ => true);
+			ExportFileCommand = new RelayCommand(ExportFile, _ => true);
+			ChoiceMonsterTypeCommand = new RelayCommand(ChoiceMonsterType, _ => true);
+			ChoiceMonsterPropertyCommand = new RelayCommand(ChoiceMonsterProperty, _ => true);
+			ChoiceMonsterSkillCommand = new RelayCommand(ChoiceMonsterSkill, _ => true);
+		}
+
+		public void LoadFile(String filename)
+		{
+			FileOpen(filename, false);
+		}
+
+		private void Initialize()
+		{
+			General.Refresh();
+
+			Monsters.Clear();
 			for (uint index = 0; index < 500; index++)
 			{
 				Monster monster = new Monster(0x3EC + index * 240);
@@ -18,28 +54,84 @@ namespace DQMJoker3Pro
 			}
 		}
 
-		public uint Money
+		private void OpenFile(Object? parameter)
 		{
-			get { return SaveData.Instance().ReadNumber(0x1C8, 4); }
-			set { Util.WriteNumber(0x1C8, 4, value, 0, 999999); }
+			var dlg = new OpenFileDialog();
+			if (dlg.ShowDialog() == false) return;
+			FileOpen(dlg.FileName, false);
 		}
 
-		public uint Bank
+		private void ForceOpenFile(Object? parameter)
 		{
-			get { return SaveData.Instance().ReadNumber(0x1CC, 4); }
-			set { Util.WriteNumber(0x1CC, 4, value, 0, 99999999); }
+			var dlg = new OpenFileDialog();
+			if (dlg.ShowDialog() == false) return;
+			FileOpen(dlg.FileName, true);
 		}
 
-		public String Name
+		private void SaveFile(Object? parameter)
 		{
-			get { return SaveData.Instance().ReadText(0xFC, 14); }
-			set { SaveData.Instance().WriteText(0xFC, 14, value); }
+			SaveData.Instance().Save();
 		}
 
-		public uint Version
+		private void ImportFile(Object? parameter)
 		{
-			get { return SaveData.Instance().ReadNumber(0x37BE0, 1); }
-			set { SaveData.Instance().WriteNumber(0x37BE0, 1, value); }
+			var dlg = new OpenFileDialog();
+			if (dlg.ShowDialog() == false) return;
+
+			SaveData.Instance().Import(dlg.FileName);
+			Initialize();
+		}
+
+		private void ExportFile(Object? parameter)
+		{
+			var dlg = new SaveFileDialog();
+			if (dlg.ShowDialog() == false) return;
+
+			SaveData.Instance().Export(dlg.FileName);
+		}
+
+		private void FileOpen(String filename, bool force)
+		{
+			if (SaveData.Instance().Open(filename, force) == false)
+			{
+				MessageBox.Show("CheckSum Error", "File Open", MessageBoxButton.OK, MessageBoxImage.Error);
+				return;
+			}
+
+			Initialize();
+		}
+
+		private void ChoiceMonsterType(Object? parameter)
+		{
+			var number = parameter as Number;
+			if (number == null) return;
+
+			number.Value = ChoiceID(ChoiceWindow.eType.eType, number.Value);
+		}
+
+		private void ChoiceMonsterProperty(Object? parameter)
+		{
+			var number = parameter as Number;
+			if (number == null) return;
+
+			number.Value = ChoiceID(ChoiceWindow.eType.eProperty, number.Value);
+		}
+
+		private void ChoiceMonsterSkill(Object? parameter)
+		{
+			var skill = parameter as Skill;
+			if (skill == null) return;
+
+			skill.ID = ChoiceID(ChoiceWindow.eType.eSkill, skill.ID);
+		}
+
+		private uint ChoiceID(ChoiceWindow.eType type, uint id)
+		{
+			var dlg = new ChoiceWindow();
+			dlg.ID = id;
+			dlg.Type = type;
+			dlg.ShowDialog();
+			return dlg.ID;
 		}
 	}
 }
