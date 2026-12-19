@@ -17,6 +17,8 @@ namespace DQMJoker3Pro
 		public ICommand ChoiceMonsterTypeCommand { get; init; }
 		public ICommand ChoiceMonsterPropertyCommand { get; init; }
 		public ICommand ChoiceMonsterSkillCommand { get; init; }
+		// Other
+		public ICommand CopyMonsterCommand { get; init; }
 
 		public General General { get; init; } = new General();
 		public ObservableCollection<Monster> Monsters { get; private set; } = new ObservableCollection<Monster>();
@@ -33,6 +35,7 @@ namespace DQMJoker3Pro
 			ChoiceMonsterTypeCommand = new RelayCommand(ChoiceMonsterType, _ => true);
 			ChoiceMonsterPropertyCommand = new RelayCommand(ChoiceMonsterProperty, _ => true);
 			ChoiceMonsterSkillCommand = new RelayCommand(ChoiceMonsterSkill, _ => true);
+			CopyMonsterCommand = new RelayCommand(CopyMonster, _ => true);
 		}
 
 		public void LoadFile(String filename)
@@ -132,6 +135,23 @@ namespace DQMJoker3Pro
 			dlg.Type = type;
 			dlg.ShowDialog();
 			return dlg.ID;
+		}
+
+		private void CopyMonster(Object? parameter)
+		{
+			if (parameter == null) return;
+
+			int index = -1;
+			int.TryParse(parameter.ToString(), out index);
+			if (index == -1) return;
+			if (index >= Monsters.Count) return;
+
+			uint address = 0x3EC + (uint)Monsters.Count * 240;
+			SaveData.Instance().Copy(0x3EC + (uint)index * 240, address, 240);
+			Monsters.Add(new Monster(address));
+
+			// TBD
+			// Edit Total Count??
 		}
 	}
 }
