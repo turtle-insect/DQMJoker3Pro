@@ -24,6 +24,7 @@ namespace DQMJoker3Pro
 		public ObservableCollection<Monster> Monsters { get; private set; } = new ObservableCollection<Monster>();
 
 		private Info mInfo = Info.Instance();
+		private uint maxMonsterIndex = 0;
 
 		public ViewModel()
 		{
@@ -48,11 +49,13 @@ namespace DQMJoker3Pro
 			General.Refresh();
 
 			Monsters.Clear();
+			maxMonsterIndex = 0;
 			for (uint index = 0; index < 500; index++)
 			{
-				Monster monster = new Monster(0x3EC + index * 240);
+				Monster monster = new Monster(0x3E8 + index * 240);
 				if (monster.Type.Value == 0) continue;
 
+				if (maxMonsterIndex < monster.Index) maxMonsterIndex = monster.Index;
 				Monsters.Add(monster);
 			}
 		}
@@ -145,13 +148,16 @@ namespace DQMJoker3Pro
 			int.TryParse(parameter.ToString(), out index);
 			if (index == -1) return;
 			if (index >= Monsters.Count) return;
+			if (Monsters.Count >= 500) return;
 
-			uint address = 0x3EC + (uint)Monsters.Count * 240;
-			SaveData.Instance().Copy(0x3EC + (uint)index * 240, address, 240);
-			Monsters.Add(new Monster(address));
+			uint address = 0x3E8 + (uint)Monsters.Count * 240;
+			SaveData.Instance().Copy(0x3E8 + (uint)index * 240, address, 240);
+			Monster monster = new Monster(address);
+			monster.Index = ++maxMonsterIndex;
+			Monsters.Add(monster);
 
-			// TBD
-			// Edit Total Count??
+			// Total Count
+			SaveData.Instance().WriteNumber(0x3BC, 4, (uint)Monsters.Count);
 		}
 	}
 }

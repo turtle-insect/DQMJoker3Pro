@@ -61,11 +61,9 @@
 						<ColumnDefinition/>
 					</Grid.ColumnDefinitions>
 					<DockPanel>
-						<!--
 						<Button DockPanel.Dock="Bottom" Content="Copy"
 								Command="{Binding CopyMonsterCommand}"
 								CommandParameter="{Binding ElementName=ListBoxMonster, Path=SelectedIndex}"/>
-						-->
 						<ListBox Name="ListBoxMonster" ItemsSource="{Binding Monsters}" DisplayMemberPath="Name"/>
 					</DockPanel>
 					<Grid Grid.Column="1">
