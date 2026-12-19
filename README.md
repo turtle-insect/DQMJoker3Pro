@@ -27,3 +27,4 @@ http://www.dragonquest.jp/dqm-j3/professional/
 
 # special Thanks
 * [cui-yang](https://github.com/cui-yang)
+* [wazxu](https://github.com/wazxu)
