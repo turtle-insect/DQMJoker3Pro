@@ -20,8 +20,8 @@ namespace DQMJoker3Pro
 		// Other
 		public ICommand CopyMonsterCommand { get; init; }
 
-		public General General { get; init; } = new General();
-		public ObservableCollection<Monster> Monsters { get; private set; } = new ObservableCollection<Monster>();
+		public General General { get; init; } = new();
+		public ObservableCollection<Monster> Monsters { get; init; } = new();
 
 		public int SelectMonsterIndex { get; set; } = -1;
 		private uint maxMonsterIndex = 0;
